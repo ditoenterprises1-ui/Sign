@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>DiTo Enterprises &middot; Sign</title>
+<style>
+  :root{
+    --bg:#0b1220; --card:#131c2e; --line:#243049; --ink:#eef2f8;
+    --mut:#9aa7bd; --accent:#2f81f7; --ok:#2ea043; --bad:#e5534b;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.5 -apple-system,"Segoe UI",Roboto,system-ui,sans-serif;
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  .wrap{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+  header{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+  .logo{width:36px;height:36px;border-radius:9px;background:var(--accent);
+    display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff}
+  .brand{font-weight:600;letter-spacing:.2px}
+  .brand small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:16px;margin-bottom:14px}
+  .ttl{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+  .subj{font-size:17px;font-weight:600;line-height:1.35}
+  .meta{color:var(--mut);font-size:13px;margin-top:6px}
+  .frame{border:1px solid var(--line);border-radius:12px;overflow:hidden;
+    background:#fff;height:62vh;min-height:340px}
+  .frame iframe{width:100%;height:100%;border:0;display:block}
+  button{width:100%;border:0;border-radius:12px;padding:16px;font-size:16px;
+    font-weight:600;color:#fff;background:var(--accent);cursor:pointer;
+    font-family:inherit;margin-top:4px}
+  button:disabled{opacity:.55}
+  button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+  button.good{background:var(--ok)}
+  .row{display:flex;gap:10px}.row button{margin-top:0}
+  input{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);
+    background:#0e1727;color:var(--ink);font-size:22px;letter-spacing:6px;
+    text-align:center;font-family:inherit}
+  .msg{padding:13px 14px;border-radius:11px;font-size:14px;margin-top:12px;display:none}
+  .msg.show{display:block}
+  .msg.err{background:rgba(229,83,75,.14);border:1px solid rgba(229,83,75,.4);color:#ffb3ae}
+  .msg.inf{background:rgba(47,129,247,.12);border:1px solid rgba(47,129,247,.35);color:#a9cdff}
+  .msg.ok{background:rgba(46,160,67,.14);border:1px solid rgba(46,160,67,.4);color:#9ae6a8}
+  .hide{display:none!important}
+  .tick{width:62px;height:62px;border-radius:50%;background:var(--ok);margin:4px auto 14px;
+    display:grid;place-items:center;font-size:32px;color:#fff}
+  .ctr{text-align:center}
+  .spin{display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.35);
+    border-top-color:#fff;border-radius:50%;animation:s .7s linear infinite;
+    vertical-align:-2px;margin-right:8px}
+  @keyframes s{to{transform:rotate(360deg)}}
+  .item{display:block;width:100%;text-align:left;background:#0e1727;border:1px solid var(--line);
+    border-radius:12px;padding:14px;margin-bottom:10px;color:var(--ink);font-weight:500}
+  .item span{display:block;color:var(--mut);font-size:12.5px;font-weight:400;margin-top:3px}
+  .foot{color:var(--mut);font-size:12px;text-align:center;margin-top:20px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">D</div>
+    <div class="brand">DiTo Enterprises
+      <small>Signature approval</small></div>
+  </header>
+
+  <!-- ENROL -->
+  <section id="enrol" class="card hide">
+    <div class="ttl">First time on this phone</div>
+    <p style="margin:8px 0 14px;color:var(--mut);font-size:14px">
+      Open the Sharp PO Approvals sheet &rarr; <b>DiTo Sign</b> menu &rarr;
+      <b>Show enrolment code</b>, and type the 6 digits here.</p>
+    <input id="code" inputmode="numeric" maxlength="6" placeholder="------" autocomplete="one-time-code">
+    <button id="enrolBtn" style="margin-top:12px">Register this phone</button>
+  </section>
+
+  <!-- LIST -->
+  <section id="list" class="card hide">
+    <div class="ttl">Waiting for your signature</div>
+    <div id="listBody" style="margin-top:12px"></div>
+  </section>
+
+  <!-- DOCUMENT -->
+  <section id="doc" class="hide">
+    <div class="card">
+      <div class="ttl">Document</div>
+      <div class="subj" id="subj">Waiting for signature</div>
+      <div class="meta" id="meta"></div>
+    </div>
+    <div class="card">
+      <div class="frame"><iframe id="pv" referrerpolicy="no-referrer"></iframe></div>
+      <button class="ghost" id="openPdf" style="margin-top:12px">Open full PDF</button>
+    </div>
+    <div class="card">
+      <button id="signBtn">Sign with fingerprint</button>
+    </div>
+  </section>
+
+  <!-- DONE -->
+  <section id="done" class="card hide ctr">
+    <div class="tick">&#10003;</div>
+    <div class="subj" style="margin-bottom:4px">Signed</div>
+    <div class="meta" id="doneMeta" style="margin-bottom:16px"></div>
+    <div class="row">
+      <button class="good" id="openSigned">Open</button>
+      <button class="ghost" id="shareSigned">Share</button>
+    </div>
+  </section>
+
+  <div id="msg" class="msg"></div>
+
+  <div class="foot">
+    Only this phone&rsquo;s fingerprint can approve.<br>
+    If it ever fails, tick column G in the sheet.
+  </div>
+</div>
+
+<script>
+/* ------------------------------------------------------------------
+   STEP 1 OF SETUP: paste your Apps Script web app /exec URL here.
+------------------------------------------------------------------ */
+const API = "PASTE_WEB_APP_EXEC_URL_HERE";
+
+const $  = id => document.getElementById(id);
+const qs = new URLSearchParams(location.search);
+const ROW   = parseInt(qs.get('r') || '0', 10) || 0;
+const FILE  = qs.get('f') || '';
+const TITLE = qs.get('t') || '';
+
+let ticket = '';
+let signedUrl = '';
+
+/* ---------- helpers ---------- */
+function show(el, on){ el.classList.toggle('hide', !on); }
+function say(text, kind){
+  const m = $('msg');
+  m.className = 'msg show ' + (kind || 'inf');
+  m.innerHTML = text;
+}
+function clearSay(){ $('msg').className = 'msg'; }
+function busy(btn, text){
+  btn.disabled = true;
+  btn.dataset.label = btn.dataset.label || btn.textContent;
+  btn.innerHTML = '<span class="spin"></span>' + text;
+}
+function unbusy(btn){
+  btn.disabled = false;
+  if (btn.dataset.label) btn.textContent = btn.dataset.label;
+}
+function b64urlToBuf(s){
+  s = String(s).replace(/-/g,'+').replace(/_/g,'/');
+  while (s.length % 4) s += '=';
+  const bin = atob(s), out = new Uint8Array(bin.length);
+  for (let i=0;i<bin.length;i++) out[i] = bin.charCodeAt(i);
+  return out.buffer;
+}
+function bufToB64url(buf){
+  const b = new Uint8Array(buf); let s = '';
+  for (let i=0;i<b.length;i++) s += String.fromCharCode(b[i]);
+  return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+/* text/plain keeps the browser from sending a CORS preflight,
+   which Apps Script web apps cannot answer. */
+async function api(payload){
+  const res = await fetch(API, {
+    method : 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body   : JSON.stringify(payload),
+    redirect: 'follow'
+  });
+  let data;
+  try { data = await res.json(); }
+  catch(e){ throw new Error('The script did not answer properly. Check the web app URL and that it is deployed for "Anyone".'); }
+  if (!data.ok) throw new Error(data.error || 'Request refused.');
+  return data;
+}
+
+/* ---------- enrolment ---------- */
+async function doEnrol(){
+  const code = ($('code').value || '').replace(/\D/g,'');
+  if (code.length !== 6) { say('Type the 6-digit code from the sheet.', 'err'); return; }
+  const btn = $('enrolBtn');
+  try {
+    clearSay(); busy(btn, 'Registering…');
+    const b = await api({ action:'enrol_begin', code });
+    const cred = await navigator.credentials.create({ publicKey: {
+      challenge: b64urlToBuf(b.challenge),
+      rp:   { name: 'DiTo Enterprises', id: b.rpId },
+      user: { id: b64urlToBuf(b.userId), name: b.userName, displayName: 'Dileep Toleti' },
+      pubKeyCredParams: [{ type:'public-key', alg:-7 }],
+      authenticatorSelection: {
+        authenticatorAttachment: 'platform',
+        userVerification: 'required',
+        residentKey: 'discouraged'
+      },
+      attestation: 'none',
+      timeout: 120000
+    }});
+    const pk = cred.response.getPublicKey && cred.response.getPublicKey();
+    if (!pk) throw new Error('This browser cannot hand over the key. Use Chrome on Android.');
+    await api({
+      action: 'enrol_finish',
+      code,
+      credId: bufToB64url(cred.rawId),
+      spki:   bufToB64url(pk),
+      alg:    cred.response.getPublicKeyAlgorithm ? cred.response.getPublicKeyAlgorithm() : -7
+    });
+    say('This phone is registered.', 'ok');
+    show($('enrol'), false);
+    setTimeout(start, 700);
+  } catch (e) {
+    unbusy(btn);
+    say(friendly(e), 'err');
+  }
+}
+
+/* ---------- signing ---------- */
+async function doSign(row){
+  const btn = $('signBtn');
+  try {
+    clearSay(); busy(btn, 'Waiting for fingerprint…');
+    const b = await api({ action:'begin', row });
+    if (b.needEnrol) { show($('doc'), false); show($('enrol'), true); unbusy(btn); return; }
+
+    const as = await navigator.credentials.get({ publicKey: {
+      challenge: b64urlToBuf(b.challenge),
+      rpId: b.rpId,
+      allowCredentials: (b.credIds || []).map(id => ({
+        type:'public-key', id: b64urlToBuf(id), transports:['internal']
+      })),
+      userVerification: 'required',
+      timeout: 120000
+    }});
+
+    busy(btn, 'Signing…');
+    const out = await api({
+      action    : 'sign',
+      row       : row,
+      credId    : bufToB64url(as.rawId),
+      authData  : bufToB64url(as.response.authenticatorData),
+      clientData: bufToB64url(as.response.clientDataJSON),
+      sig       : bufToB64url(as.response.signature)
+    });
+    ticket = out.ticket || '';
+    say('Approved. Placing your signature…', 'inf');
+    await poll(row, btn);
+  } catch (e) {
+    unbusy(btn);
+    say(friendly(e), 'err');
+  }
+}
+
+async function poll(row, btn){
+  for (let i = 0; i < 40; i++) {                 // up to ~2 minutes
+    await new Promise(r => setTimeout(r, 3000));
+    try {
+      const s = await api({ action:'status', row, ticket });
+      if (s.signed) {
+        signedUrl = s.url;
+        clearSay();
+        show($('doc'), false);
+        $('doneMeta').textContent = s.name || '';
+        show($('done'), true);
+        return;
+      }
+      if (s.failed) { unbusy(btn); say('Not signed: ' + s.failed, 'err'); return; }
+    } catch (e) { /* keep waiting */ }
+  }
+  unbusy(btn);
+  say('Still signing. Give it a minute and reopen this link.', 'inf');
+}
+
+function friendly(e){
+  const m = String(e && e.message || e);
+  if (/NotAllowed/i.test(m))  return 'Fingerprint was cancelled or timed out. Press Sign again.';
+  if (/SecurityError/i.test(m)) return 'This page must be opened over https on the registered address.';
+  if (/InvalidState/i.test(m))  return 'This phone is already registered. Just press Sign.';
+  return m;
+}
+
+/* ---------- start ---------- */
+async function start(){
+  clearSay();
+  show($('enrol'), false); show($('list'), false);
+  show($('doc'), false);   show($('done'), false);
+
+  if (API.indexOf('PASTE_') === 0) {
+    say('Set the web app URL at the top of this page first.', 'err');
+    return;
+  }
+
+  if (ROW && FILE) {
+    $('subj').textContent = TITLE || 'Document waiting for signature';
+    $('meta').textContent = 'Row ' + ROW;
+    $('pv').src = 'https://drive.google.com/file/d/' + encodeURIComponent(FILE) + '/preview';
+    $('openPdf').onclick = () =>
+      window.open('https://drive.google.com/file/d/' + encodeURIComponent(FILE) + '/view', '_blank');
+    $('signBtn').onclick = () => doSign(ROW);
+    show($('doc'), true);
+    return;
+  }
+
+  /* no row in the link: ask for a fingerprint, then list what is waiting */
+  try {
+    const b = await api({ action:'begin', row: 0 });
+    if (b.needEnrol) { show($('enrol'), true); return; }
+    say('Touch the fingerprint sensor to see your documents.', 'inf');
+    const as = await navigator.credentials.get({ publicKey: {
+      challenge: b64urlToBuf(b.challenge),
+      rpId: b.rpId,
+      allowCredentials: (b.credIds || []).map(id => ({
+        type:'public-key', id: b64urlToBuf(id), transports:['internal']
+      })),
+      userVerification: 'required',
+      timeout: 120000
+    }});
+    const out = await api({
+      action    : 'list',
+      credId    : bufToB64url(as.rawId),
+      authData  : bufToB64url(as.response.authenticatorData),
+      clientData: bufToB64url(as.response.clientDataJSON),
+      sig       : bufToB64url(as.response.signature)
+    });
+    clearSay();
+    const box = $('listBody');
+    box.innerHTML = '';
+    if (!out.rows || !out.rows.length) {
+      box.innerHTML = '<p style="color:var(--mut);font-size:14px;margin:0">'
+                    + 'Nothing is waiting right now.</p>';
+    } else {
+      out.rows.forEach(r => {
+        const b2 = document.createElement('button');
+        b2.className = 'item';
+        b2.innerHTML = (r.subject || r.docNo || ('Row ' + r.row))
+                     + '<span>' + (r.docNo || '') + (r.date ? ' &middot; ' + r.date : '') + '</span>';
+        b2.onclick = () => {
+          location.search = '?r=' + r.row + '&f=' + encodeURIComponent(r.fileId)
+                          + '&t=' + encodeURIComponent(r.subject || '');
+        };
+        box.appendChild(b2);
+      });
+    }
+    show($('list'), true);
+  } catch (e) {
+    say(friendly(e), 'err');
+  }
+}
+
+$('enrolBtn').onclick = doEnrol;
+$('openSigned').onclick  = () => signedUrl && window.open(signedUrl, '_blank');
+$('shareSigned').onclick = async () => {
+  if (!signedUrl) return;
+  if (navigator.share) {
+    try { await navigator.share({ title:'Signed document', url:signedUrl }); } catch(e){}
+  } else {
+    try { await navigator.clipboard.writeText(signedUrl); say('Link copied.', 'ok'); } catch(e){}
+  }
+};
+
+if (!window.PublicKeyCredential) {
+  say('This browser has no fingerprint support. Use Chrome on Android.', 'err');
+} else {
+  start();
+}
+</script>
+</body>
+</html>
